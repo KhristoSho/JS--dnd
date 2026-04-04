@@ -32,27 +32,22 @@ export default class Controller {
   }
 
   deleteCard(card) {
-    for (let [column, cards] of Object.entries(this._types)) {
-      const filtered = cards.filter((_card) => _card.id !== card.id);
-      this._types[column].length = 0;
-      this._types[column].push(...filtered);
-    }
+    const cards = this._types[card.process];
+    const filtered = cards.filter((_card) => _card.id !== card.id);
+
+    this._types[card.process].length = 0;
+    this._types[card.process].push(...filtered);
   }
-
-  changeColumn(card, targetColumn, targetCard) {
+  
+  moveCard(card, newColumnId, newIndex) {
     this.deleteCard(card);
-    if (!targetCard) {
-      this.addNewCard(card.title, targetColumn.id);
-      return;
-    }
-    let index;
 
-    for (let i = 0; i < this._types[targetColumn.id].length; i++) {
-      if (this._types[targetColumn.id][i].id == targetCard.id) {
-        index = i;
-        break;
-      }
-    }
-    this.addNewCard(card.title, targetColumn.id, index);
+    card.process = newColumnId;
+    const column = this._types[newColumnId];
+
+    if (newIndex < 0) newIndex = 0;
+    if (newIndex > column.length) newIndex = column.length;
+
+    column.splice(newIndex, 0, card);
   }
 }

@@ -248,3 +248,12 @@ body {
   background-color: rgba(9, 30, 66, 0.08);
   color: #172b4d;
 }
+
+.drop-placeholder {
+  background-color: rgba(0, 121, 191, 0.2);
+  border: 2px dashed #0079bf;
+  border-radius: 3px;
+  height: 45px;
+  margin-bottom: 5px;
+  transition: all 0.2s ease;
+}

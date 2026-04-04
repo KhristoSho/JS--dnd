@@ -9,9 +9,6 @@ export default class Todo {
     this.rendersTodo = new RendersTodo();
     this.stateCards = new StateCards();
     this.dndManager = new DnDManager();
-
-    this.onMouseMove = this.onMouseMove.bind(this);
-    this.onMouseUp = this.onMouseUp.bind(this);
   }
 
   init() {
@@ -96,16 +93,37 @@ export default class Todo {
   }
 
   dragAndDropCard(data) {
-    if (!data) return;
+    if (!data || !data.targetColumn) {
+      this.dndManager.clearDraggedCard();
+      return;
+    }
 
-    const { targetColumn, targetCard } = data;
-    if (!targetColumn) return;
+    const { targetColumn, placeholder } = data;
+    const draggedCard = this.dndManager.draggedCard;
 
-    this.controller.changeColumn(
-      this.dndManager.draggedCard,
-      targetColumn,
-      targetCard,
-    );
+    if (!draggedCard) return;
+
+    const newColumnId = targetColumn.id;
+    const body = targetColumn.querySelector('.cards__body');
+    const cardsInBody = Array.from(body.querySelectorAll('.card:not(.dragging)'));
+
+    let newIndex = cardsInBody.length;
+
+    if (placeholder) {
+      const children = Array.from(body.children);
+      const placeholderIndex = children.indexOf(placeholder);
+
+      let cardsBefore = 0;
+      for(let i=0; i < placeholderIndex; i++) {
+        if(children[i].classList.contains('card')) {
+          cardsBefore++;
+        }
+      }
+      newIndex = cardsBefore;
+    }
+
+    this.controller.moveCard(draggedCard, newColumnId, newIndex);
+
     this.stateCards.save(this.controller);
     this.RenderCards();
     this.dndManager.clearDraggedCard();
